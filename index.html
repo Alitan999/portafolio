@@ -161,6 +161,7 @@
     color: #D7E2EA; font-weight: 500; text-align: center; line-height: 1.65;
     max-width: 560px; font-size: clamp(1rem, 2vw, 1.35rem);
   }
+  #animated-text .word { display: inline-block; white-space: nowrap; }
   #animated-text .ch { position: relative; display: inline-block; white-space: pre; }
   #animated-text .ch .ghost { visibility: hidden; }
   #animated-text .ch .vis { position: absolute; inset: 0; opacity: .2; }
@@ -641,13 +642,19 @@
   at.setAttribute('aria-label', raw);
   at.innerHTML = '';
   var chars = [];
-  raw.split('').forEach(function (c) {
-    var s = document.createElement('span');
-    s.className = 'ch'; s.setAttribute('aria-hidden', 'true');
-    var g = document.createElement('span'); g.className = 'ghost'; g.textContent = c;
-    var v = document.createElement('span'); v.className = 'vis'; v.textContent = c;
-    s.appendChild(g); s.appendChild(v); at.appendChild(s);
-    chars.push(v);
+  raw.split(' ').forEach(function (word, wi, words) {
+    var w = document.createElement('span');
+    w.className = 'word'; w.setAttribute('aria-hidden', 'true');
+    word.split('').forEach(function (c) {
+      var s = document.createElement('span');
+      s.className = 'ch';
+      var g = document.createElement('span'); g.className = 'ghost'; g.textContent = c;
+      var v = document.createElement('span'); v.className = 'vis'; v.textContent = c;
+      s.appendChild(g); s.appendChild(v); w.appendChild(s);
+      chars.push(v);
+    });
+    at.appendChild(w);
+    if (wi < words.length - 1) at.appendChild(document.createTextNode(' '));
   });
   var textFinal = false;
   function updateText() {
